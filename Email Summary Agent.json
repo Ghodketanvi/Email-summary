@@ -1,0 +1,273 @@
+{
+  "updatedAt": "2026-07-20T11:16:35.725Z",
+  "createdAt": "2026-07-20T09:01:13.399Z",
+  "id": "IE1RRspSpAvk4NhL",
+  "name": "Email Summary Agent",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "f84c8eb0-0b6c-42a8-89c9-f815ce265b39",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -192
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "yPvlR56eYtpvqJdO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2beb6ebb-9281-48b1-b7a2-ec6af0717626",
+              "name": "boby",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        -192
+      ],
+      "id": "b4ad49c8-9232-43dd-8791-243632a33650",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "snippet",
+              "renameField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -192
+      ],
+      "id": "c4879375-b0aa-46ce-bc5d-ef04c7a79d98",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "=You are an email classifier. \n\nTask:\nGiven an email body, classify it into exactly one of these three labels:\n1) \"spam\" - Unwanted advertising, scams, phishing, or clearly irrelevant/untrusted message.\n2) \"non-spam\" - Normal, legitimate, personal, or work-related email.\n3) \"default\" - Too short or unclear to decide, or just a greeting with no clear intent.\n\nRules:\n- Only output one word: spam, non-spam, or default.\n- Do not explain your reasoning.\n\nEmail body:\n\"hi tanvi how are u\""
+            },
+            {
+              "content": "=this is email  {{ $json.snippet[0] }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        -192
+      ],
+      "id": "57675653-c4cc-43fc-a78b-9f7ca14bfc12",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "wXGduFn7NX2drb2A",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        976,
+        -192
+      ],
+      "id": "833aae63-925a-4449-910b-845540e7b262",
+      "name": "Send a message",
+      "webhookId": "0248e524-240d-43bd-9363-31b06bc5c0a0",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "ijLNnwJwXkvd5h5O",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "03033613-2daa-4e3b-9159-edef95f14ee2",
+  "activeVersionId": null,
+  "versionCounter": 218,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "parentFolder": null,
+  "activeVersion": null,
+  "homeProject": {
+    "id": "0IbIWkxFNjHBy6ov",
+    "type": "personal",
+    "name": "GHODKE TANVI <ghodketanvi3002@gmail.com>",
+    "icon": null
+  },
+  "sharedWithProjects": [],
+  "usedCredentials": [
+    {
+      "id": "ijLNnwJwXkvd5h5O",
+      "name": "Slack account",
+      "type": "slackOAuth2Api",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "0IbIWkxFNjHBy6ov",
+        "type": "personal",
+        "name": "GHODKE TANVI <ghodketanvi3002@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    },
+    {
+      "id": "wXGduFn7NX2drb2A",
+      "name": "n8n free OpenAI API credits",
+      "type": "openAiApi",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "0IbIWkxFNjHBy6ov",
+        "type": "personal",
+        "name": "GHODKE TANVI <ghodketanvi3002@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    },
+    {
+      "id": "yPvlR56eYtpvqJdO",
+      "name": "Gmail account",
+      "type": "gmailOAuth2",
+      "currentUserHasAccess": true,
+      "homeProject": {
+        "id": "0IbIWkxFNjHBy6ov",
+        "type": "personal",
+        "name": "GHODKE TANVI <ghodketanvi3002@gmail.com>",
+        "icon": null
+      },
+      "sharedWithProjects": []
+    }
+  ],
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "checksum": "f5c86444b75a43b74674fd8af06387e1c789a287b50d6ded65c04c6c65da776f"
+}
